@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>TechInventory Pro — Gestión IT</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{
+  --bg:#0e0f14;
+  --surface:#15171f;
+  --card:#1c1f2e;
+  --card2:#222639;
+  --border:#2a2f45;
+  --accent:#3d8bff;
+  --accent2:#00d4aa;
+  --accent3:#f5a623;
+  --red:#ff4e6a;
+  --text:#e8eaf5;
+  --muted:#6b7299;
+  --mono:'DM Mono',monospace;
+  --sans:'DM Sans',sans-serif;
+  --display:'Syne',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;display:flex;overflow:hidden;}
+
+/* SIDEBAR */
+.sidebar{width:240px;min-width:240px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:0;z-index:10;}
+.sidebar-logo{padding:24px 20px 20px;border-bottom:1px solid var(--border);}
+.logo-mark{display:flex;align-items:center;gap:10px;}
+.logo-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.logo-text{font-family:var(--display);font-size:14px;font-weight:800;line-height:1.2;color:var(--text);}
+.logo-text small{font-size:9px;color:var(--muted);font-weight:400;display:block;letter-spacing:1.5px;text-transform:uppercase;}
+.sidebar-nav{flex:1;padding:16px 12px;}
+.nav-section{font-size:9px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--muted);padding:0 8px;margin:16px 0 8px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;cursor:pointer;transition:.2s;font-size:13px;font-weight:500;color:var(--muted);margin-bottom:2px;border:1px solid transparent;}
+.nav-item:hover{background:var(--card);color:var(--text);}
+.nav-item.active{background:rgba(61,139,255,.12);color:var(--accent);border-color:rgba(61,139,255,.25);}
+.nav-icon{font-size:16px;width:20px;text-align:center;}
+.sidebar-footer{padding:16px 20px;border-top:1px solid var(--border);}
+.stats-mini{display:flex;flex-direction:column;gap:8px;}
+.stat-mini{display:flex;justify-content:space-between;align-items:center;font-size:11px;}
+.stat-mini-label{color:var(--muted);}
+.stat-mini-val{font-family:var(--mono);font-weight:500;color:var(--accent2);}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.topbar{height:60px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 28px;gap:16px;flex-shrink:0;}
+.topbar-title{font-family:var(--display);font-size:16px;font-weight:700;flex:1;}
+.topbar-badge{background:rgba(61,139,255,.15);border:1px solid rgba(61,139,255,.3);color:var(--accent);font-size:10px;font-family:var(--mono);padding:3px 10px;border-radius:20px;letter-spacing:.5px;}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:.2s;font-family:var(--sans);}
+.btn-primary{background:linear-gradient(135deg,var(--accent),#5aa3ff);color:#fff;box-shadow:0 4px 15px rgba(61,139,255,.3);}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(61,139,255,.4);}
+.btn-secondary{background:var(--card2);color:var(--text);border:1px solid var(--border);}
+.btn-secondary:hover{border-color:var(--accent);color:var(--accent);}
+.btn-success{background:linear-gradient(135deg,#00b894,var(--accent2));color:#fff;}
+.btn-danger{background:rgba(255,78,106,.15);color:var(--red);border:1px solid rgba(255,78,106,.3);}
+.btn-sm{padding:5px 12px;font-size:11px;}
+
+/* PAGE CONTENT */
+.page{display:none;flex:1;overflow-y:auto;padding:28px;}
+.page.active{display:flex;flex-direction:column;gap:20px;}
+
+/* DASHBOARD PAGE */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
+.kpi-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;position:relative;overflow:hidden;}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.kpi-card.blue::before{background:linear-gradient(90deg,var(--accent),#5aa3ff);}
+.kpi-card.green::before{background:linear-gradient(90deg,#00b894,var(--accent2));}
+.kpi-card.orange::before{background:linear-gradient(90deg,#e17055,var(--accent3));}
+.kpi-card.red::before{background:linear-gradient(90deg,#d63031,var(--red));}
+.kpi-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;}
+.kpi-val{font-family:var(--mono);font-size:28px;font-weight:500;margin-bottom:4px;}
+.kpi-sub{font-size:11px;color:var(--muted);}
+
+/* FILTERS BAR */
+.filters-bar{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.filter-group{display:flex;align-items:center;gap:8px;}
+.filter-label{font-size:11px;color:var(--muted);white-space:nowrap;}
+select,input[type=text]{background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:7px 12px;font-size:12px;font-family:var(--sans);outline:none;transition:.2s;}
+select:focus,input[type=text]:focus{border-color:var(--accent);}
+.search-input{min-width:200px;}
+
+/* TABLE */
+.table-wrap{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.table-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.table-title{font-family:var(--display);font-size:14px;font-weight:700;}
+table{width:100%;border-collapse:collapse;}
+thead th{background:var(--card2);padding:10px 14px;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);text-align:left;font-weight:600;cursor:pointer;white-space:nowrap;}
+thead th:hover{color:var(--text);}
+tbody tr{border-bottom:1px solid rgba(255,255,255,.04);transition:.15s;}
+tbody tr:hover{background:rgba(61,139,255,.05);}
+tbody tr:last-child{border-bottom:none;}
+td{padding:11px 14px;font-size:12px;vertical-align:middle;}
+.td-mono{font-family:var(--mono);font-size:11px;color:var(--muted);}
+.td-name{font-weight:500;}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:5px;font-size:10px;font-weight:600;letter-spacing:.3px;}
+.badge-laptop{background:rgba(61,139,255,.15);color:var(--accent);}
+.badge-pc{background:rgba(108,92,231,.15);color:#a29bfe;}
+.badge-printer{background:rgba(253,203,110,.15);color:#fdcb6e;}
+.badge-server{background:rgba(255,78,106,.15);color:var(--red);}
+.badge-other{background:rgba(107,114,153,.15);color:var(--muted);}
+.badge-bueno{background:rgba(0,212,170,.15);color:var(--accent2);}
+.badge-regular{background:rgba(245,166,35,.15);color:var(--accent3);}
+.badge-malo{background:rgba(255,78,106,.15);color:var(--red);}
+.badge-mto{background:rgba(253,203,110,.15);color:#fdcb6e;}
+.actions-cell{display:flex;gap:6px;align-items:center;}
+.empty-state{padding:60px 20px;text-align:center;color:var(--muted);}
+.empty-icon{font-size:48px;margin-bottom:12px;}
+.empty-title{font-size:15px;font-weight:600;margin-bottom:6px;color:var(--text);}
+.empty-sub{font-size:12px;}
+
+/* UPLOAD PAGE */
+.upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.upload-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:28px;display:flex;flex-direction:column;gap:16px;}
+.upload-card-title{font-family:var(--display);font-size:16px;font-weight:700;display:flex;align-items:center;gap:10px;}
+.upload-icon{font-size:28px;}
+.upload-zone{border:2px dashed var(--border);border-radius:10px;padding:40px 20px;text-align:center;cursor:pointer;transition:.2s;background:rgba(255,255,255,.02);}
+.upload-zone:hover{border-color:var(--accent);background:rgba(61,139,255,.05);}
+.upload-zone.dragover{border-color:var(--accent2);background:rgba(0,212,170,.08);}
+.upload-zone-icon{font-size:36px;margin-bottom:12px;}
+.upload-zone-text{font-size:13px;color:var(--muted);margin-bottom:6px;}
+.upload-zone-hint{font-size:11px;color:var(--border);}
+input[type=file]{display:none;}
+.upload-log{background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:14px;font-family:var(--mono);font-size:11px;color:var(--muted);min-height:100px;max-height:180px;overflow-y:auto;line-height:1.8;}
+.log-ok{color:var(--accent2);}
+.log-warn{color:var(--accent3);}
+.log-err{color:var(--red);}
+.log-info{color:var(--accent);}
+
+/* MANUAL FORM */
+.form-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:28px;}
+.form-title{font-family:var(--display);font-size:15px;font-weight:700;margin-bottom:20px;display:flex;align-items:center;gap:8px;}
+.form-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.form-group{display:flex;flex-direction:column;gap:5px;}
+.form-group.span2{grid-column:span 2;}
+.form-group.span3{grid-column:span 3;}
+label{font-size:11px;color:var(--muted);font-weight:500;letter-spacing:.5px;text-transform:uppercase;}
+input[type=text],select,textarea{width:100%;}
+textarea{resize:vertical;min-height:70px;font-family:var(--sans);font-size:12px;}
+
+/* CONFIG PAGE */
+.config-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:28px;}
+.config-title{font-family:var(--display);font-size:15px;font-weight:700;margin-bottom:20px;}
+.config-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.preview-box{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:20px;font-size:12px;}
+.preview-header{border-bottom:2px solid var(--accent);padding-bottom:12px;margin-bottom:12px;}
+.preview-company{font-family:var(--display);font-size:18px;font-weight:800;color:var(--accent);}
+.preview-sub{font-size:10px;color:var(--muted);margin-top:2px;}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:1000;backdrop-filter:blur(4px);align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:16px;width:90%;max-width:780px;max-height:90vh;overflow-y:auto;animation:modalIn .25s ease;}
+@keyframes modalIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+.modal-header{padding:24px 28px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.modal-title{font-family:var(--display);font-size:16px;font-weight:700;}
+.modal-close{background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;padding:4px;line-height:1;}
+.modal-close:hover{color:var(--text);}
+.modal-body{padding:28px;}
+
+/* INFORME TÉCNICO */
+.informe{font-family:'DM Sans',sans-serif;color:#1a1a2e;}
+.informe-header{background:linear-gradient(135deg,#1e3a8a,#1d4ed8);color:#fff;padding:28px 32px;border-radius:8px 8px 0 0;}
+.informe-company{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;letter-spacing:.5px;}
+.informe-subtitle{font-size:11px;opacity:.7;margin-top:4px;letter-spacing:1px;text-transform:uppercase;}
+.informe-meta{display:flex;gap:24px;margin-top:16px;font-size:12px;opacity:.85;}
+.informe-body{background:#fff;padding:28px 32px;border:1px solid #e2e8f0;border-top:none;border-radius:0 0 8px 8px;}
+.informe-section{margin-bottom:24px;}
+.informe-section-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:#1e3a8a;text-transform:uppercase;letter-spacing:1px;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin-bottom:14px;}
+.informe-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.informe-field{background:#f8faff;border:1px solid #e2e8f0;border-radius:6px;padding:10px 14px;}
+.informe-field-label{font-size:9px;color:#64748b;text-transform:uppercase;letter-spacing:.8px;margin-bottom:3px;}
+.informe-field-value{font-size:13px;font-weight:600;color:#1e293b;}
+.informe-estado{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:600;}
+.estado-bueno{background:#dcfce7;color:#166534;}
+.estado-regular{background:#fef3c7;color:#92400e;}
+.estado-malo{background:#fee2e2;color:#991b1b;}
+.estado-mto{background:#fef9c3;color:#854d0e;}
+.informe-rec{background:#eff6ff;border-left:4px solid #3b82f6;padding:12px 16px;border-radius:0 6px 6px 0;font-size:12px;line-height:1.7;color:#1e3a8a;}
+.informe-footer{margin-top:24px;padding-top:16px;border-top:1px solid #e2e8f0;display:flex;justify-content:space-between;font-size:11px;color:#94a3b8;}
+.modal-actions{padding:16px 28px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end;}
+
+/* EDIT MODAL */
+.edit-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+
+/* ── HISTORIAL ── */
+.timeline{display:flex;flex-direction:column;gap:0;position:relative;}
+.timeline::before{content:'';position:absolute;left:19px;top:0;bottom:0;width:2px;background:linear-gradient(to bottom,var(--accent),var(--border),transparent);border-radius:1px;}
+.tl-item{display:flex;gap:16px;padding:0 0 24px 0;position:relative;}
+.tl-dot{width:38px;height:38px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:15px;border:2px solid var(--bg);z-index:1;box-shadow:0 0 0 3px var(--bg);}
+.tl-dot-edit{background:linear-gradient(135deg,var(--accent),#5aa3ff);}
+.tl-dot-create{background:linear-gradient(135deg,#00b894,var(--accent2));}
+.tl-dot-delete{background:linear-gradient(135deg,#d63031,var(--red));}
+.tl-dot-import{background:linear-gradient(135deg,#6c5ce7,#a29bfe);}
+.tl-dot-estado{background:linear-gradient(135deg,var(--accent3),#fdcb6e);}
+.tl-body{flex:1;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-top:4px;}
+.tl-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.tl-action{font-size:12px;font-weight:600;color:var(--text);}
+.tl-time{font-size:10px;font-family:var(--mono);color:var(--muted);}
+.tl-device{font-size:11px;color:var(--accent2);font-family:var(--mono);margin-bottom:8px;}
+.tl-changes{display:flex;flex-direction:column;gap:4px;}
+.tl-change{display:flex;align-items:baseline;gap:8px;font-size:11px;}
+.tl-field{color:var(--muted);min-width:100px;flex-shrink:0;}
+.tl-before{color:var(--red);text-decoration:line-through;font-family:var(--mono);}
+.tl-arrow{color:var(--muted);}
+.tl-after{color:var(--accent2);font-family:var(--mono);}
+.tl-note{font-size:11px;color:var(--muted);font-style:italic;margin-top:4px;}
+.hist-filters{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+.hist-search{min-width:220px;}
+.hist-stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.hist-stat{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 18px;}
+.hist-stat-val{font-family:var(--mono);font-size:24px;font-weight:500;margin-bottom:2px;}
+.hist-stat-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+.no-history{padding:48px 20px;text-align:center;color:var(--muted);}
+
+/* Responsive tweaks */
+@media(max-width:900px){
+  .upload-grid,.form-grid,.kpi-row{grid-template-columns:1fr 1fr;}
+  .sidebar{width:200px;min-width:200px;}
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">
+      <div class="logo-icon">🖥</div>
+      <div class="logo-text">TechInventory<small>Pro — Gestión IT</small></div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">Principal</div>
+    <div class="nav-item active" onclick="navigate('dashboard')">
+      <span class="nav-icon">📊</span> Dashboard / Inventario
+    </div>
+    <div class="nav-section">Datos</div>
+    <div class="nav-item" onclick="navigate('upload')">
+      <span class="nav-icon">📂</span> Cargar Datos
+    </div>
+    <div class="nav-item" onclick="navigate('manual')">
+      <span class="nav-icon">✏️</span> Agregar Manual
+    </div>
+    <div class="nav-item" onclick="navigate('historial')">
+      <span class="nav-icon">🕓</span> Historial de Cambios
+    </div>
+    <div class="nav-section">Sistema</div>
+    <div class="nav-item" onclick="navigate('config')">
+      <span class="nav-icon">⚙️</span> Plantilla / Config
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="stats-mini">
+      <div class="stat-mini"><span class="stat-mini-label">Total equipos</span><span class="stat-mini-val" id="sb-total">0</span></div>
+      <div class="stat-mini"><span class="stat-mini-label">En buen estado</span><span class="stat-mini-val" id="sb-buenos">0</span></div>
+      <div class="stat-mini"><span class="stat-mini-label">Req. mantenimiento</span><span class="stat-mini-val" id="sb-mto" style="color:var(--accent3)">0</span></div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="topbar-title">Dashboard / Inventario</div>
+    <div class="topbar-badge">v2.0 — IT MGMT</div>
+    <button class="btn btn-success btn-sm" onclick="exportGeneralPDF()">📄 Exportar Inventario PDF</button>
+    <button class="btn btn-secondary btn-sm" onclick="exportExcel()">📊 Exportar Excel</button>
+  </div>
+
+  <!-- DASHBOARD PAGE -->
+  <div class="page active" id="page-dashboard">
+    <div class="kpi-row">
+      <div class="kpi-card blue">
+        <div class="kpi-label">Total Equipos</div>
+        <div class="kpi-val" id="kpi-total">0</div>
+        <div class="kpi-sub">en inventario</div>
+      </div>
+      <div class="kpi-card green">
+        <div class="kpi-label">Estado Bueno</div>
+        <div class="kpi-val" id="kpi-bueno">0</div>
+        <div class="kpi-sub">operativos</div>
+      </div>
+      <div class="kpi-card orange">
+        <div class="kpi-label">Req. Mantenimiento</div>
+        <div class="kpi-val" id="kpi-mto">0</div>
+        <div class="kpi-sub">equipos</div>
+      </div>
+      <div class="kpi-card red">
+        <div class="kpi-label">Estado Malo</div>
+        <div class="kpi-val" id="kpi-malo">0</div>
+        <div class="kpi-sub">críticos</div>
+      </div>
+    </div>
+
+    <div class="filters-bar">
+      <div class="filter-group">
+        <span class="filter-label">🔍 Buscar:</span>
+        <input type="text" class="search-input" id="search-input" placeholder="Serie, nombre, marca..." oninput="applyFilters()"/>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">Tipo:</span>
+        <select id="filter-tipo" onchange="applyFilters()">
+          <option value="">Todos</option>
+          <option>Laptop</option><option>PC de Escritorio</option>
+          <option>Impresora</option><option>Servidor</option><option>Otro</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">Estado:</span>
+        <select id="filter-estado" onchange="applyFilters()">
+          <option value="">Todos</option>
+          <option>Bueno</option><option>Regular</option>
+          <option>Malo</option><option>Requiere Mantenimiento</option>
+        </select>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="clearFilters()">✕ Limpiar</button>
+    </div>
+
+    <div class="table-wrap">
+      <div class="table-header">
+        <span class="table-title">📋 Inventario de Equipos</span>
+        <span style="font-size:11px;color:var(--muted)" id="table-count">0 equipos</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>TIPO</th>
+              <th>DISPOSITIVO / HOSTNAME</th>
+              <th>N° SERIE</th>
+              <th>MARCA / MODELO</th>
+              <th>RAM</th>
+              <th>ALMACEN.</th>
+              <th>S.O.</th>
+              <th>ESTADO</th>
+              <th>ACCIONES</th>
+            </tr>
+          </thead>
+          <tbody id="inv-tbody">
+            <tr><td colspan="9"><div class="empty-state"><div class="empty-icon">📦</div><div class="empty-title">Sin equipos registrados</div><div class="empty-sub">Carga un Excel, archivo de WhatsApp o añade manualmente</div></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- UPLOAD PAGE -->
+  <div class="page" id="page-upload">
+    <div class="upload-grid">
+      <!-- Excel -->
+      <div class="upload-card">
+        <div class="upload-card-title"><span class="upload-icon">📊</span> Opción A — Cargar Excel</div>
+        <p style="font-size:12px;color:var(--muted);">Importa archivos <strong style="color:var(--text)">.xlsx</strong> o <strong style="color:var(--text)">.csv</strong>. El sistema mapea automáticamente las columnas estándar de inventario IT.</p>
+        <div class="upload-zone" id="excel-zone" onclick="document.getElementById('excel-file').click()" ondragover="dragOver(event,'excel-zone')" ondragleave="dragLeave('excel-zone')" ondrop="dropFile(event,'excel')">
+          <div class="upload-zone-icon">📗</div>
+          <div class="upload-zone-text">Haz clic o arrastra tu archivo Excel aquí</div>
+          <div class="upload-zone-hint">Soporta .xlsx · .xls · .csv</div>
+        </div>
+        <input type="file" id="excel-file" accept=".xlsx,.xls,.csv" onchange="handleExcel(event)"/>
+        <div style="font-size:11px;color:var(--muted);">
+          <strong style="color:var(--accent2);">Columnas esperadas:</strong> Tipo, Hostname, Serie, Marca, Modelo, RAM, RAM_Tipo, Almacenamiento, Disco_Tipo, SO, Estado, Notas
+        </div>
+        <div class="upload-log" id="excel-log">// Log de importación Excel...<br/></div>
+      </div>
+      <!-- WhatsApp -->
+      <div class="upload-card">
+        <div class="upload-card-title"><span class="upload-icon">💬</span> Opción B — Chat WhatsApp .txt</div>
+        <p style="font-size:12px;color:var(--muted);">Carga el <strong style="color:var(--text)">.txt</strong> exportado de tu grupo de WhatsApp. El parser extrae automáticamente los datos técnicos de los mensajes.</p>
+        <div class="upload-zone" id="wa-zone" onclick="document.getElementById('wa-file').click()" ondragover="dragOver(event,'wa-zone')" ondragleave="dragLeave('wa-zone')" ondrop="dropFile(event,'wa')">
+          <div class="upload-zone-icon">💬</div>
+          <div class="upload-zone-text">Haz clic o arrastra el chat de WhatsApp</div>
+          <div class="upload-zone-hint">Formato: chat exportado como .txt</div>
+        </div>
+        <input type="file" id="wa-file" accept=".txt" onchange="handleWhatsApp(event)"/>
+        <div style="font-size:11px;color:var(--muted);">
+          <strong style="color:var(--accent2);">Patrón detectado:</strong> <span style="font-family:var(--mono);font-size:10px;">[DD/MM/AAAA, HH:MM] Técnico: [datos del equipo]</span>
+        </div>
+        <div class="upload-log" id="wa-log">// Log de parseo WhatsApp...<br/></div>
+      </div>
+    </div>
+
+    <!-- WA Preview -->
+    <div class="table-wrap" id="wa-preview-section" style="display:none;">
+      <div class="table-header">
+        <span class="table-title">💬 Equipos detectados en WhatsApp — Revisión previa</span>
+        <button class="btn btn-primary btn-sm" onclick="confirmWAImport()">✅ Confirmar e Importar todos</button>
+      </div>
+      <div style="overflow-x:auto;"><table><thead><tr><th>FECHA MSG</th><th>TÉCNICO</th><th>TIPO DETECTADO</th><th>SERIE</th><th>MARCA/MODELO</th><th>RAM</th><th>ALMACEN.</th><th>NOTAS</th></tr></thead>
+      <tbody id="wa-preview-tbody"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- MANUAL PAGE -->
+  <div class="page" id="page-manual">
+    <div class="form-card">
+      <div class="form-title">✏️ Agregar Equipo Manualmente</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Tipo de Equipo *</label>
+          <select id="m-tipo"><option>Laptop</option><option>PC de Escritorio</option><option>Impresora</option><option>Servidor</option><option>Otro</option></select>
+        </div>
+        <div class="form-group">
+          <label>Hostname / Nombre del Dispositivo *</label>
+          <input type="text" id="m-host" placeholder="Ej: LAPTOP-VENTAS-01"/>
+        </div>
+        <div class="form-group">
+          <label>N° de Serie / Service Tag *</label>
+          <input type="text" id="m-serie" placeholder="Ej: 5CD1234XYZ"/>
+        </div>
+        <div class="form-group">
+          <label>Marca</label>
+          <input type="text" id="m-marca" placeholder="HP, Dell, Lenovo..."/>
+        </div>
+        <div class="form-group">
+          <label>Modelo</label>
+          <input type="text" id="m-modelo" placeholder="EliteBook 840 G9"/>
+        </div>
+        <div class="form-group">
+          <label>RAM (Capacidad)</label>
+          <input type="text" id="m-ram" placeholder="16GB"/>
+        </div>
+        <div class="form-group">
+          <label>Tipo de RAM</label>
+          <select id="m-ram-tipo"><option>DDR4</option><option>DDR5</option><option>DDR3</option><option>LPDDR4</option><option>LPDDR5</option><option>Otro</option></select>
+        </div>
+        <div class="form-group">
+          <label>Almacenamiento (Capacidad)</label>
+          <input type="text" id="m-disk" placeholder="512GB"/>
+        </div>
+        <div class="form-group">
+          <label>Tipo de Disco</label>
+          <select id="m-disk-tipo"><option>SSD</option><option>HDD</option><option>NVMe M.2</option><option>eMMC</option><option>Otro</option></select>
+        </div>
+        <div class="form-group span2">
+          <label>Sistema Operativo / Versión</label>
+          <input type="text" id="m-so" placeholder="Windows 11 Pro 23H2"/>
+        </div>
+        <div class="form-group">
+          <label>Estado del Equipo *</label>
+          <select id="m-estado"><option>Bueno</option><option>Regular</option><option>Malo</option><option>Requiere Mantenimiento</option></select>
+        </div>
+        <div class="form-group span3">
+          <label>Notas / Comentarios Técnicos</label>
+          <textarea id="m-notas" placeholder="Observaciones, diagnósticos, pendientes..."></textarea>
+        </div>
+      </div>
+      <div style="margin-top:20px;display:flex;gap:10px;">
+        <button class="btn btn-primary" onclick="addManual()">➕ Agregar al Inventario</button>
+        <button class="btn btn-secondary" onclick="clearManualForm()">🗑 Limpiar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HISTORIAL PAGE -->
+  <div class="page" id="page-historial">
+    <!-- Stats row -->
+    <div class="hist-stat-row">
+      <div class="hist-stat">
+        <div class="hist-stat-val" id="hs-total">0</div>
+        <div class="hist-stat-label">Total eventos registrados</div>
+      </div>
+      <div class="hist-stat">
+        <div class="hist-stat-val" id="hs-edits" style="color:var(--accent)">0</div>
+        <div class="hist-stat-label">Ediciones de equipos</div>
+      </div>
+      <div class="hist-stat">
+        <div class="hist-stat-val" id="hs-today" style="color:var(--accent2)">0</div>
+        <div class="hist-stat-label">Eventos hoy</div>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filters-bar hist-filters">
+      <span class="filter-label">🔍</span>
+      <input type="text" class="hist-search" id="hist-search" placeholder="Buscar por serie, hostname, técnico..." oninput="renderHistorial()"/>
+      <div class="filter-group">
+        <span class="filter-label">Tipo:</span>
+        <select id="hist-tipo-filter" onchange="renderHistorial()">
+          <option value="">Todos</option>
+          <option value="CREACIÓN">Creación</option>
+          <option value="EDICIÓN">Edición</option>
+          <option value="IMPORTACIÓN">Importación</option>
+          <option value="ELIMINACIÓN">Eliminación</option>
+          <option value="ESTADO">Cambio de Estado</option>
+        </select>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="clearHistory()">🗑 Limpiar historial</button>
+      <button class="btn btn-secondary btn-sm" onclick="exportHistorialExcel()">📊 Exportar historial</button>
+    </div>
+
+    <!-- Timeline -->
+    <div class="table-wrap" style="padding:24px;">
+      <div class="table-header" style="margin-bottom:20px;">
+        <span class="table-title">🕓 Línea de Tiempo de Cambios</span>
+        <span style="font-size:11px;color:var(--muted)" id="hist-count">0 eventos</span>
+      </div>
+      <div class="timeline" id="hist-timeline">
+        <div class="no-history">
+          <div style="font-size:40px;margin-bottom:10px;">🕓</div>
+          <div style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:6px;">Sin historial registrado</div>
+          <div style="font-size:12px;">Los cambios aparecerán aquí automáticamente al editar, agregar o importar equipos.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIG PAGE -->
+  <div class="page" id="page-config">
+    <div class="config-card">
+      <div class="config-title">⚙️ Configuración de Plantilla de Informes</div>
+      <div class="config-grid">
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="form-group"><label>Nombre de la Empresa</label><input type="text" id="cfg-empresa" value="Mi Empresa TI S.A.C." oninput="updatePreview()"/></div>
+          <div class="form-group"><label>RUC / NIF</label><input type="text" id="cfg-ruc" value="20123456789" oninput="updatePreview()"/></div>
+          <div class="form-group"><label>Dirección</label><input type="text" id="cfg-dir" value="Lima, Perú" oninput="updatePreview()"/></div>
+          <div class="form-group"><label>Técnico Responsable por Defecto</label><input type="text" id="cfg-tecnico" value="Ing. John Doe" oninput="updatePreview()"/></div>
+          <div class="form-group"><label>Teléfono / Email</label><input type="text" id="cfg-contacto" value="+51 999 888 777 | soporte@empresa.com" oninput="updatePreview()"/></div>
+          <div class="form-group"><label>Color corporativo (hex)</label><input type="text" id="cfg-color" value="#1d4ed8" oninput="updatePreview()"/></div>
+          <button class="btn btn-primary" onclick="saveConfig()">💾 Guardar Configuración</button>
+        </div>
+        <div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:10px;text-transform:uppercase;letter-spacing:1px;">Vista Previa del Encabezado</div>
+          <div class="preview-box" id="preview-box">
+            <div class="preview-header" id="prev-header">
+              <div class="preview-company" id="prev-empresa">Mi Empresa TI S.A.C.</div>
+              <div class="preview-sub" id="prev-ruc">RUC: 20123456789 · Lima, Perú</div>
+              <div style="margin-top:10px;font-size:13px;font-weight:700;color:var(--text)">INFORME TÉCNICO DE EQUIPO</div>
+              <div style="font-size:11px;color:var(--muted);margin-top:4px;">Técnico: <span id="prev-tecnico">Ing. John Doe</span> · <span id="prev-fecha"></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- INFORME MODAL -->
+<div class="modal-overlay" id="informe-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">📄 Informe Técnico Individual</span>
+      <button class="modal-close" onclick="closeModal('informe-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="informe-content"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('informe-modal')">Cerrar</button>
+      <button class="btn btn-primary" onclick="printInforme()">🖨️ Imprimir / Guardar PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal-overlay" id="edit-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">✏️ Editar Equipo</span>
+      <button class="modal-close" onclick="closeModal('edit-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-idx"/>
+      <div class="edit-form-grid">
+        <div class="form-group"><label>Tipo</label><select id="e-tipo"><option>Laptop</option><option>PC de Escritorio</option><option>Impresora</option><option>Servidor</option><option>Otro</option></select></div>
+        <div class="form-group"><label>Hostname</label><input type="text" id="e-host"/></div>
+        <div class="form-group"><label>N° Serie</label><input type="text" id="e-serie"/></div>
+        <div class="form-group"><label>Marca</label><input type="text" id="e-marca"/></div>
+        <div class="form-group"><label>Modelo</label><input type="text" id="e-modelo"/></div>
+        <div class="form-group"><label>RAM</label><input type="text" id="e-ram"/></div>
+        <div class="form-group"><label>Tipo RAM</label><select id="e-ram-tipo"><option>DDR4</option><option>DDR5</option><option>DDR3</option><option>LPDDR4</option><option>LPDDR5</option><option>Otro</option></select></div>
+        <div class="form-group"><label>Almacenamiento</label><input type="text" id="e-disk"/></div>
+        <div class="form-group"><label>Tipo Disco</label><select id="e-disk-tipo"><option>SSD</option><option>HDD</option><option>NVMe M.2</option><option>eMMC</option><option>Otro</option></select></div>
+        <div class="form-group"><label>Sistema Operativo</label><input type="text" id="e-so"/></div>
+        <div class="form-group"><label>Estado</label><select id="e-estado"><option>Bueno</option><option>Regular</option><option>Malo</option><option>Requiere Mantenimiento</option></select></div>
+        <div class="form-group" style="grid-column:span 2"><label>Notas</label><textarea id="e-notas"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-danger btn-sm" onclick="deleteEquipo()">🗑 Eliminar</button>
+      <button class="btn btn-secondary" onclick="closeModal('edit-modal')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveEdit()">💾 Guardar Cambios</button>
+    </div>
+  </div>
+</div>
+
+<!-- HISTORY DETAIL MODAL -->
+<div class="modal-overlay" id="hist-modal">
+  <div class="modal" style="max-width:600px;">
+    <div class="modal-header">
+      <span class="modal-title">🕓 Detalle del Evento</span>
+      <button class="modal-close" onclick="closeModal('hist-modal')">✕</button>
+    </div>
+    <div class="modal-body" id="hist-modal-body"></div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('hist-modal')">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── STATE ───────────────────────────────────────────────────────────
+let inventory = JSON.parse(localStorage.getItem('ti_inventory')||'[]');
+let historial  = JSON.parse(localStorage.getItem('ti_historial')||'[]');
+let waBuffer  = [];
+let config    = JSON.parse(localStorage.getItem('ti_config')||'{"empresa":"Mi Empresa TI S.A.C.","ruc":"20123456789","dir":"Lima, Perú","tecnico":"Ing. John Doe","contacto":"+51 999 888 777 | soporte@empresa.com","color":"#1d4ed8"}');
+
+// ─── NAVIGATION ──────────────────────────────────────────────────────
+function navigate(page){
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const map={'dashboard':'Dashboard / Inventario','upload':'Cargar Datos (Excel / WhatsApp)','manual':'Agregar Equipo Manual','historial':'Historial de Cambios','config':'Configuración de Plantilla'};
+  document.getElementById('topbar-title').textContent=map[page]||page;
+  document.getElementById('page-'+page).classList.add('active');
+  const items=document.querySelectorAll('.nav-item');
+  const idx={'dashboard':0,'upload':1,'manual':2,'historial':3,'config':4};
+  items[idx[page]]?.classList.add('active');
+  if(page==='config') loadConfig();
+  if(page==='historial') renderHistorial();
+}
+
+// ─── SAVE / RENDER ───────────────────────────────────────────────────
+function save(){
+  localStorage.setItem('ti_inventory',JSON.stringify(inventory));
+  localStorage.setItem('ti_historial',JSON.stringify(historial));
+}
+
+// ─── HISTORY ENGINE ───────────────────────────────────────────────────
+function nowStr(){return new Date().toLocaleString('es-PE',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'});}
+function nowISO(){return new Date().toISOString();}
+function todayStr(){return new Date().toLocaleDateString('es-PE');}
+
+function logEvent(tipo, equipo, changes=[], nota=''){
+  const cfg=getConfig();
+  historial.unshift({
+    id: Date.now()+'_'+Math.random().toString(36).slice(2,6),
+    timestamp: nowISO(),
+    fechaLegible: nowStr(),
+    tipo,
+    serie: equipo.serie||'—',
+    hostname: equipo.hostname||'—',
+    tipEquipo: equipo.tipo||'—',
+    tecnico: cfg.tecnico||'Sistema',
+    changes,
+    nota,
+    snapshot: {...equipo}
+  });
+  if(historial.length>500) historial.length=500;
+}
+
+function diffEquipo(antes, despues){
+  const campos={tipo:'Tipo',hostname:'Hostname',serie:'N° Serie',marca:'Marca',modelo:'Modelo',
+    ram:'RAM',ramTipo:'Tipo RAM',disco:'Almacenamiento',discoTipo:'Tipo Disco',
+    so:'Sistema Operativo',estado:'Estado',notas:'Notas'};
+  return Object.entries(campos)
+    .filter(([k])=>(antes[k]||'')!==(despues[k]||''))
+    .map(([k,label])=>({campo:label,antes:antes[k]||'—',despues:despues[k]||'—'}));
+}
+
+// ─── HISTORIAL RENDER ─────────────────────────────────────────────────
+function renderHistorial(){
+  const q=(document.getElementById('hist-search')?.value||'').toLowerCase();
+  const tipo=document.getElementById('hist-tipo-filter')?.value||'';
+  let data=historial.filter(h=>{
+    const matchQ=!q||(h.serie+'').toLowerCase().includes(q)||(h.hostname+'').toLowerCase().includes(q)||(h.tecnico+'').toLowerCase().includes(q)||(h.tipEquipo+'').toLowerCase().includes(q);
+    const matchT=!tipo||h.tipo===tipo;
+    return matchQ&&matchT;
+  });
+
+  // Stats
+  const today=todayStr();
+  document.getElementById('hs-total').textContent=historial.length;
+  document.getElementById('hs-edits').textContent=historial.filter(h=>h.tipo==='EDICIÓN').length;
+  document.getElementById('hs-today').textContent=historial.filter(h=>h.fechaLegible.startsWith(today.split('/').reverse().join('/'))||h.fechaLegible.includes(today)).length;
+  document.getElementById('hist-count').textContent=`${data.length} evento${data.length!==1?'s':''}`;
+
+  const tl=document.getElementById('hist-timeline');
+  if(!data.length){
+    tl.innerHTML=`<div class="no-history"><div style="font-size:40px;margin-bottom:10px;">🕓</div><div style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:6px;">Sin eventos${q||tipo?' que coincidan con los filtros':' registrados'}</div><div style="font-size:12px;">Los cambios aparecerán aquí automáticamente.</div></div>`;
+    return;
+  }
+
+  const icons={CREACIÓN:'➕',EDICIÓN:'✏️',ELIMINACIÓN:'🗑',IMPORTACIÓN:'📥',ESTADO:'🔄'};
+  const dotCls={CREACIÓN:'tl-dot-create',EDICIÓN:'tl-dot-edit',ELIMINACIÓN:'tl-dot-delete',IMPORTACIÓN:'tl-dot-import',ESTADO:'tl-dot-estado'};
+  const colors={CREACIÓN:'var(--accent2)',EDICIÓN:'var(--accent)',ELIMINACIÓN:'var(--red)',IMPORTACIÓN:'#a29bfe',ESTADO:'var(--accent3)'};
+
+  tl.innerHTML=data.map(h=>{
+    const changesHTML=h.changes&&h.changes.length
+      ? h.changes.map(c=>`<div class="tl-change"><span class="tl-field">${c.campo}:</span><span class="tl-before">${c.antes}</span><span class="tl-arrow">→</span><span class="tl-after">${c.despues}</span></div>`).join('')
+      : '';
+    const estadoCambio=h.tipo==='ESTADO'?`<div class="tl-change"><span class="tl-field">Estado:</span><span class="tl-after">${h.snapshot?.estado||'—'}</span></div>`:'';
+    return `<div class="tl-item" onclick="openHistDetail('${h.id}')" style="cursor:pointer;">
+      <div class="tl-dot ${dotCls[h.tipo]||'tl-dot-edit'}">${icons[h.tipo]||'•'}</div>
+      <div class="tl-body">
+        <div class="tl-header">
+          <span class="tl-action" style="color:${colors[h.tipo]||'var(--accent)'}">${h.tipo}</span>
+          <span class="tl-time">${h.fechaLegible}</span>
+        </div>
+        <div class="tl-device">${h.tipEquipo} · ${h.hostname} · Serie: ${h.serie}</div>
+        <div class="tl-changes">
+          ${changesHTML||estadoCambio}
+          ${h.nota?`<div class="tl-note">📝 ${h.nota}</div>`:''}
+        </div>
+        <div style="margin-top:8px;font-size:10px;color:var(--muted);">👷 ${h.tecnico}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openHistDetail(id){
+  const h=historial.find(x=>x.id==id); if(!h)return;
+  const icons={CREACIÓN:'➕',EDICIÓN:'✏️',ELIMINACIÓN:'🗑',IMPORTACIÓN:'📥',ESTADO:'🔄'};
+  const snap=h.snapshot||{};
+  const fields=[
+    ['Tipo',snap.tipo],['Hostname',snap.hostname],['N° Serie',snap.serie],
+    ['Marca',snap.marca],['Modelo',snap.modelo],['RAM',`${snap.ram||'—'} ${snap.ramTipo||''}`],
+    ['Disco',`${snap.disco||'—'} ${snap.discoTipo||''}`],['S.O.',snap.so],['Estado',snap.estado],
+  ];
+  document.getElementById('hist-modal-body').innerHTML=`
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--border);">
+      <span style="font-size:24px">${icons[h.tipo]||'•'}</span>
+      <div>
+        <div style="font-weight:700;font-size:14px">${h.tipo} — ${h.tipEquipo}</div>
+        <div style="font-size:11px;color:var(--muted);font-family:var(--mono)">${h.fechaLegible} · ${h.tecnico}</div>
+      </div>
+    </div>
+    ${h.changes&&h.changes.length?`
+    <div style="margin-bottom:16px;">
+      <div style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:8px;">Campos modificados</div>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        ${h.changes.map(c=>`<div class="tl-change" style="background:var(--card2);padding:8px 12px;border-radius:6px;border:1px solid var(--border);">
+          <span class="tl-field">${c.campo}:</span>
+          <span class="tl-before">${c.antes}</span>
+          <span class="tl-arrow">→</span>
+          <span class="tl-after">${c.despues}</span>
+        </div>`).join('')}
+      </div>
+    </div>`:''}
+    <div>
+      <div style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:8px;">Snapshot del equipo</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        ${fields.map(([l,v])=>`<div style="background:var(--card2);border:1px solid var(--border);border-radius:6px;padding:8px 12px;">
+          <div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:2px">${l}</div>
+          <div style="font-size:12px;font-weight:600;font-family:var(--mono)">${v||'—'}</div>
+        </div>`).join('')}
+      </div>
+    </div>
+    ${h.nota?`<div style="margin-top:14px;background:rgba(61,139,255,.08);border:1px solid rgba(61,139,255,.2);border-radius:8px;padding:12px 14px;font-size:12px;color:var(--muted)">📝 ${h.nota}</div>`:''}
+  `;
+  document.getElementById('hist-modal').classList.add('open');
+}
+
+function openEquipoHistory(serie){
+  navigate('historial');
+  setTimeout(()=>{
+    const input=document.getElementById('hist-search');
+    if(input){input.value=serie;renderHistorial();}
+  },80);
+}
+
+function clearHistory(){
+  if(!confirm('¿Eliminar todo el historial de cambios? Esta acción no se puede deshacer.'))return;
+  historial=[];save();renderHistorial();showToast('🗑 Historial eliminado');
+}
+
+function exportHistorialExcel(){
+  if(!historial.length){alert('No hay historial para exportar.');return;}
+  const data=historial.map(h=>({
+    'Fecha/Hora':h.fechaLegible,'Tipo de Evento':h.tipo,
+    'Tipo Equipo':h.tipEquipo,'Hostname':h.hostname,'N° Serie':h.serie,
+    'Técnico':h.tecnico,
+    'Campos Modificados':h.changes?h.changes.map(c=>`${c.campo}: ${c.antes}→${c.despues}`).join(' | '):'',
+    'Nota':h.nota||''
+  }));
+  const ws=XLSX.utils.json_to_sheet(data);
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'Historial');
+  XLSX.writeFile(wb,`Historial_IT_${todayStr().replace(/\//g,'-')}.xlsx`);
+  showToast('📊 Historial exportado a Excel');
+}
+
+
+  const t=inventory.length;
+  const b=inventory.filter(e=>e.estado==='Bueno').length;
+  const m=inventory.filter(e=>e.estado==='Requiere Mantenimiento').length;
+  const ma=inventory.filter(e=>e.estado==='Malo').length;
+  ['kpi-total','sb-total'].forEach(id=>document.getElementById(id).textContent=t);
+  ['kpi-bueno','sb-buenos'].forEach(id=>document.getElementById(id).textContent=b);
+  ['kpi-mto','sb-mto'].forEach(id=>document.getElementById(id).textContent=m);
+  document.getElementById('kpi-malo').textContent=ma;
+}
+
+function tipoBadge(t){
+  const m={'Laptop':'laptop','PC de Escritorio':'pc','Impresora':'printer','Servidor':'server'};
+  const cls=m[t]||'other';
+  return `<span class="badge badge-${cls}">${t}</span>`;
+}
+function estadoBadge(e){
+  const m={'Bueno':'bueno','Regular':'regular','Malo':'malo','Requiere Mantenimiento':'mto'};
+  const cls=m[e]||'bueno';
+  return `<span class="badge badge-${cls}">${e}</span>`;
+}
+
+function renderTable(data){
+  const tb=document.getElementById('inv-tbody');
+  document.getElementById('table-count').textContent=`${data.length} equipo${data.length!==1?'s':''}`;
+  if(!data.length){
+    tb.innerHTML=`<tr><td colspan="9"><div class="empty-state"><div class="empty-icon">📦</div><div class="empty-title">Sin resultados</div><div class="empty-sub">Ajusta los filtros o carga equipos</div></div></td></tr>`;
+    return;
+  }
+  tb.innerHTML=data.map((e,i)=>{
+    const realIdx=inventory.indexOf(e);
+    return `<tr>
+      <td>${tipoBadge(e.tipo)}</td>
+      <td class="td-name">${e.hostname||'—'}</td>
+      <td class="td-mono">${e.serie||'—'}</td>
+      <td class="td-mono">${e.marca||''} ${e.modelo||''}</td>
+      <td class="td-mono">${e.ram||'—'} ${e.ramTipo||''}</td>
+      <td class="td-mono">${e.disco||'—'} ${e.discoTipo||''}</td>
+      <td class="td-mono">${e.so||'—'}</td>
+      <td>${estadoBadge(e.estado)}</td>
+      <td><div class="actions-cell">
+        <button class="btn btn-primary btn-sm" onclick="openInforme(${realIdx})">📄 Informe</button>
+        <button class="btn btn-secondary btn-sm" onclick="openEdit(${realIdx})">✏️</button>
+        <button class="btn btn-secondary btn-sm" onclick="openEquipoHistory('${e.serie}')" title="Ver historial del equipo">🕓</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+function refresh(){save();updateKPIs();applyFilters();}
+
+// ─── FILTERS ─────────────────────────────────────────────────────────
+function applyFilters(){
+  const q=(document.getElementById('search-input').value||'').toLowerCase();
+  const tipo=document.getElementById('filter-tipo').value;
+  const estado=document.getElementById('filter-estado').value;
+  let data=inventory.filter(e=>{
+    const matchQ=!q||(e.hostname||'').toLowerCase().includes(q)||(e.serie||'').toLowerCase().includes(q)||(e.marca||'').toLowerCase().includes(q)||(e.modelo||'').toLowerCase().includes(q);
+    const matchT=!tipo||e.tipo===tipo;
+    const matchE=!estado||e.estado===estado;
+    return matchQ&&matchT&&matchE;
+  });
+  renderTable(data);
+}
+function clearFilters(){
+  document.getElementById('search-input').value='';
+  document.getElementById('filter-tipo').value='';
+  document.getElementById('filter-estado').value='';
+  applyFilters();
+}
+
+// ─── MANUAL ADD ──────────────────────────────────────────────────────
+function addManual(){
+  const serie=document.getElementById('m-serie').value.trim();
+  if(!serie){alert('El N° de Serie es obligatorio.');return;}
+  const equipo={
+    tipo:document.getElementById('m-tipo').value,
+    hostname:document.getElementById('m-host').value.trim(),
+    serie,
+    marca:document.getElementById('m-marca').value.trim(),
+    modelo:document.getElementById('m-modelo').value.trim(),
+    ram:document.getElementById('m-ram').value.trim(),
+    ramTipo:document.getElementById('m-ram-tipo').value,
+    disco:document.getElementById('m-disk').value.trim(),
+    discoTipo:document.getElementById('m-disk-tipo').value,
+    so:document.getElementById('m-so').value.trim(),
+    estado:document.getElementById('m-estado').value,
+    notas:document.getElementById('m-notas').value.trim(),
+    fuente:'Manual',
+    fechaCarga:new Date().toLocaleDateString('es-PE')
+  };
+  inventory.push(equipo);
+  logEvent('CREACIÓN', equipo, [], 'Equipo agregado manualmente');
+  refresh();
+  clearManualForm();
+  navigate('dashboard');
+  showToast('✅ Equipo agregado al inventario');
+}
+function clearManualForm(){
+  ['m-host','m-serie','m-marca','m-modelo','m-ram','m-disk','m-so','m-notas'].forEach(id=>document.getElementById(id).value='');
+}
+
+// ─── EXCEL PARSER ────────────────────────────────────────────────────
+function handleExcel(e){
+  const file=e.target.files[0]; if(!file)return;
+  const log=document.getElementById('excel-log');
+  log.innerHTML=`<span class="log-info">📂 Leyendo: ${file.name}...</span><br/>`;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try{
+      const wb=XLSX.read(ev.target.result,{type:'binary'});
+      const ws=wb.Sheets[wb.SheetNames[0]];
+      const rows=XLSX.utils.sheet_to_json(ws,{defval:''});
+      log.innerHTML+=`<span class="log-ok">✔ Hoja: "${wb.SheetNames[0]}" · ${rows.length} filas detectadas</span><br/>`;
+      const colMap={
+        tipo:['tipo','type','equipo','tipo_equipo'],
+        hostname:['hostname','nombre','dispositivo','nombre_dispositivo','host'],
+        serie:['serie','n_serie','serial','service_tag','n°_serie','numero_serie'],
+        marca:['marca','brand'],modelo:['modelo','model'],
+        ram:['ram','memoria','memoria_ram'],ramTipo:['ram_tipo','tipo_ram','tipo_memoria'],
+        disco:['almacenamiento','disco','storage','hdd','ssd'],
+        discoTipo:['disco_tipo','tipo_disco','tipo_almacenamiento'],
+        so:['so','sistema_operativo','os','sistema'],
+        estado:['estado','status','condicion'],
+        notas:['notas','comentarios','observaciones','notes']
+      };
+      const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'_').replace(/_+/g,'_').replace(/^_|_$/g,'');
+      let added=0,skipped=0;
+      rows.forEach((row,i)=>{
+        const get=field=>{
+          for(const k of colMap[field]||[]){const v=Object.keys(row).find(rk=>norm(rk)===k);if(v)return String(row[v]).trim();}
+          return '';
+        };
+        const serie=get('serie');
+        if(!serie){log.innerHTML+=`<span class="log-warn">⚠ Fila ${i+2}: sin N° de serie, omitida</span><br/>`;skipped++;return;}
+        if(inventory.find(e=>e.serie===serie)){log.innerHTML+=`<span class="log-warn">⚠ Serie ${serie} ya existe, omitida</span><br/>`;skipped++;return;}
+        const equipo={
+          tipo:get('tipo')||'Otro',hostname:get('hostname'),serie,
+          marca:get('marca'),modelo:get('modelo'),
+          ram:get('ram'),ramTipo:get('ramTipo')||'DDR4',
+          disco:get('disco'),discoTipo:get('discoTipo')||'SSD',
+          so:get('so'),estado:get('estado')||'Bueno',
+          notas:get('notas'),fuente:'Excel',
+          fechaCarga:new Date().toLocaleDateString('es-PE')
+        };
+        inventory.push(equipo);
+        logEvent('IMPORTACIÓN', equipo, [], `Importado desde Excel: ${file.name}`);
+        added++;
+      });
+      log.innerHTML+=`<span class="log-ok">✅ Importados: ${added} equipos · Omitidos: ${skipped}</span><br/>`;
+      refresh();
+    }catch(err){log.innerHTML+=`<span class="log-err">❌ Error: ${err.message}</span><br/>`;}
+  };
+  reader.readAsBinaryString(file);
+  e.target.value='';
+}
+
+// ─── WHATSAPP PARSER ─────────────────────────────────────────────────
+function handleWhatsApp(e){
+  const file=e.target.files[0]; if(!file)return;
+  const log=document.getElementById('wa-log');
+  log.innerHTML=`<span class="log-info">📂 Leyendo: ${file.name}...</span><br/>`;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    const text=ev.target.result;
+    const lines=text.split('\n');
+    log.innerHTML+=`<span class="log-info">📋 Total líneas: ${lines.length}</span><br/>`;
+    // Regex: [DD/MM/AAAA, HH:MM] Autor: mensaje
+    const msgRx=/^\[?(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}),?\s*(\d{1,2}:\d{2})(?::\d{2})?\]?\s*[-–]?\s*([^:]+):\s*(.+)$/;
+    const equipoPatterns=[
+      {rx:/\b(laptop|pc|computadora|impresora|servidor|desktop)\b/i,field:'tipo'},
+      {rx:/\b([A-Z0-9]{4,}(?:[- ][A-Z0-9]+){1,4})\b/,field:'serie'},
+      {rx:/\bRAM\s+(\d+\s*GB)/i,field:'ram'},
+      {rx:/\b(SSD|HDD|NVMe)\s+(\d+\s*GB)/i,field:'disco'},
+      {rx:/\b(HP|Dell|Lenovo|Asus|Acer|Toshiba|Samsung|Apple|MSI|Huawei)\b/i,field:'marca'},
+      {rx:/Windows\s+(\d+(?:\s+\w+)?)/i,field:'so'},
+    ];
+    waBuffer=[];
+    let parsed=0;
+    lines.forEach(line=>{
+      const m=line.match(msgRx);
+      if(!m)return;
+      const [,date,time,author,msg]=m;
+      const msgL=msg.toLowerCase();
+      // Solo procesar si el mensaje parece técnico (menciona equipo/serie/RAM/etc.)
+      const isTech=/\b(laptop|pc|desktop|servidor|impresora|serie|s\/n|ram|ssd|hdd|nvme|windows|equipo|hostname)\b/i.test(msg);
+      if(!isTech)return;
+      const item={fecha:`${date} ${time}`,tecnico:author.trim(),tipo:'Otro',hostname:'',serie:'',marca:'',modelo:'',ram:'',disco:'',so:'',notas:msg.trim()};
+      equipoPatterns.forEach(({rx,field})=>{
+        const match=msg.match(rx);
+        if(!match)return;
+        if(field==='tipo'){
+          const map={laptop:'Laptop',pc:'PC de Escritorio',computadora:'PC de Escritorio',impresora:'Impresora',servidor:'Servidor',desktop:'PC de Escritorio'};
+          item.tipo=map[match[1].toLowerCase()]||'Otro';
+        } else if(field==='serie'){item.serie=match[1];}
+        else if(field==='ram'){item.ram=match[1];}
+        else if(field==='disco'){item.disco=match[1];item.discoTipo=match[1];}
+        else if(field==='marca'){item.marca=match[1];}
+        else if(field==='so'){item.so='Windows '+match[1];}
+      });
+      // Extract hostname pattern like LAPTOP-XXX or PC-XXX
+      const hnMatch=msg.match(/\b([A-Z]{2,}-[A-Z0-9]{2,}(?:-[A-Z0-9]+)*)\b/);
+      if(hnMatch)item.hostname=hnMatch[1];
+      waBuffer.push(item);
+      parsed++;
+    });
+    log.innerHTML+=`<span class="log-ok">✅ Mensajes técnicos detectados: ${parsed}</span><br/>`;
+    if(!parsed){log.innerHTML+=`<span class="log-warn">⚠ No se encontraron mensajes con datos técnicos. Verifica el formato.</span><br/>`;return;}
+    renderWAPreview();
+  };
+  reader.readAsText(file,'UTF-8');
+  e.target.value='';
+}
+
+function renderWAPreview(){
+  const sec=document.getElementById('wa-preview-section');
+  sec.style.display='block';
+  const tb=document.getElementById('wa-preview-tbody');
+  tb.innerHTML=waBuffer.map((e,i)=>`<tr>
+    <td class="td-mono">${e.fecha}</td>
+    <td>${e.tecnico}</td>
+    <td>${tipoBadge(e.tipo)}</td>
+    <td class="td-mono">${e.serie||'—'}</td>
+    <td>${e.marca||'—'} ${e.modelo||''}</td>
+    <td class="td-mono">${e.ram||'—'}</td>
+    <td class="td-mono">${e.disco||'—'}</td>
+    <td style="max-width:200px;font-size:11px;color:var(--muted)">${e.notas.substring(0,80)}…</td>
+  </tr>`).join('');
+}
+
+function confirmWAImport(){
+  let added=0,skipped=0;
+  waBuffer.forEach(e=>{
+    if(e.serie&&inventory.find(x=>x.serie===e.serie)){skipped++;return;}
+    const equipo={...e,estado:'Requiere Mantenimiento',fuente:'WhatsApp',fechaCarga:new Date().toLocaleDateString('es-PE'),ramTipo:'DDR4',discoTipo:'SSD'};
+    inventory.push(equipo);
+    logEvent('IMPORTACIÓN', equipo, [], `Importado desde WhatsApp · Técnico en chat: ${e.tecnico}`);
+    added++;
+  });
+  document.getElementById('wa-preview-section').style.display='none';
+  document.getElementById('wa-log').innerHTML+=`<span class="log-ok">✅ Importados: ${added} · Duplicados omitidos: ${skipped}</span><br/>`;
+  waBuffer=[];
+  refresh();
+  showToast(`✅ ${added} equipos importados desde WhatsApp`);
+}
+
+// ─── DRAG & DROP ─────────────────────────────────────────────────────
+function dragOver(e,id){e.preventDefault();document.getElementById(id).classList.add('dragover');}
+function dragLeave(id){document.getElementById(id).classList.remove('dragover');}
+function dropFile(e,type){
+  e.preventDefault();
+  const zone=type==='excel'?'excel-zone':'wa-zone';
+  document.getElementById(zone).classList.remove('dragover');
+  const file=e.dataTransfer.files[0];
+  if(!file)return;
+  const fakeEvt={target:{files:[file],value:''}};
+  if(type==='excel')handleExcel(fakeEvt);
+  else handleWhatsApp(fakeEvt);
+}
+
+// ─── EDIT ─────────────────────────────────────────────────────────────
+function openEdit(idx){
+  const e=inventory[idx];
+  document.getElementById('edit-idx').value=idx;
+  document.getElementById('e-tipo').value=e.tipo;
+  document.getElementById('e-host').value=e.hostname||'';
+  document.getElementById('e-serie').value=e.serie||'';
+  document.getElementById('e-marca').value=e.marca||'';
+  document.getElementById('e-modelo').value=e.modelo||'';
+  document.getElementById('e-ram').value=e.ram||'';
+  document.getElementById('e-ram-tipo').value=e.ramTipo||'DDR4';
+  document.getElementById('e-disk').value=e.disco||'';
+  document.getElementById('e-disk-tipo').value=e.discoTipo||'SSD';
+  document.getElementById('e-so').value=e.so||'';
+  document.getElementById('e-estado').value=e.estado||'Bueno';
+  document.getElementById('e-notas').value=e.notas||'';
+  document.getElementById('edit-modal').classList.add('open');
+}
+function saveEdit(){
+  const idx=parseInt(document.getElementById('edit-idx').value);
+  const antes={...inventory[idx]};
+  const despues={...inventory[idx],
+    tipo:document.getElementById('e-tipo').value,
+    hostname:document.getElementById('e-host').value,
+    serie:document.getElementById('e-serie').value,
+    marca:document.getElementById('e-marca').value,
+    modelo:document.getElementById('e-modelo').value,
+    ram:document.getElementById('e-ram').value,
+    ramTipo:document.getElementById('e-ram-tipo').value,
+    disco:document.getElementById('e-disk').value,
+    discoTipo:document.getElementById('e-disk-tipo').value,
+    so:document.getElementById('e-so').value,
+    estado:document.getElementById('e-estado').value,
+    notas:document.getElementById('e-notas').value,
+  };
+  const changes=diffEquipo(antes,despues);
+  // Distinguish pure estado change from general edit
+  const tipoEvento=changes.length===1&&changes[0].campo==='Estado'?'ESTADO':'EDICIÓN';
+  inventory[idx]=despues;
+  logEvent(tipoEvento, despues, changes);
+  closeModal('edit-modal');refresh();showToast('✅ Equipo actualizado');
+}
+function deleteEquipo(){
+  if(!confirm('¿Eliminar este equipo del inventario?'))return;
+  const idx=parseInt(document.getElementById('edit-idx').value);
+  const equipo={...inventory[idx]};
+  logEvent('ELIMINACIÓN', equipo, [], 'Equipo eliminado del inventario');
+  inventory.splice(idx,1);
+  closeModal('edit-modal');refresh();showToast('🗑 Equipo eliminado');
+}
+
+// ─── INFORME TÉCNICO ──────────────────────────────────────────────────
+function getRecomendaciones(e){
+  const recs=[];
+  if(e.estado==='Malo') recs.push('🔴 Se recomienda reemplazar el equipo a la brevedad. Su estado actual compromete la operatividad.');
+  if(e.estado==='Requiere Mantenimiento') recs.push('🟡 Programar mantenimiento preventivo inmediato. Revisar componentes críticos según las notas técnicas.');
+  if(e.estado==='Regular') recs.push('🟡 Realizar mantenimiento preventivo en los próximos 30 días. Limpiar internamente y verificar temperaturas.');
+  if((e.ram||'').match(/^[48]GB?$/i)) recs.push('💡 Considerar ampliar la RAM a 16GB para mejorar el rendimiento en tareas de oficina.');
+  if((e.discoTipo||'').includes('HDD')) recs.push('💡 Se recomienda migrar a SSD para mejorar los tiempos de arranque y acceso a datos.');
+  if(e.estado==='Bueno') recs.push('✅ Equipo en condiciones óptimas. Mantener ciclos de mantenimiento preventivo cada 6 meses.');
+  if(!recs.length) recs.push('ℹ️ Revisar notas técnicas adjuntas para acciones específicas.');
+  return recs.join('<br/>');
+}
+
+function estadoBadgeInforme(e){
+  const map={'Bueno':'estado-bueno','Regular':'estado-regular','Malo':'estado-malo','Requiere Mantenimiento':'estado-mto'};
+  return `<span class="informe-estado ${map[e]||'estado-bueno'}">${e}</span>`;
+}
+
+function openInforme(idx){
+  const e=inventory[idx];
+  const cfg=getConfig();
+  const fecha=new Date().toLocaleDateString('es-PE',{year:'numeric',month:'long',day:'numeric'});
+  const html=`
+  <div class="informe">
+    <div class="informe-header" style="background:linear-gradient(135deg,${cfg.color}cc,${cfg.color})">
+      <div class="informe-company">${cfg.empresa}</div>
+      <div class="informe-subtitle">RUC: ${cfg.ruc} · ${cfg.dir}</div>
+      <div style="margin-top:12px;font-size:16px;font-weight:700;">INFORME TÉCNICO DE EQUIPO IT</div>
+      <div class="informe-meta">
+        <span>📅 Fecha: ${fecha}</span>
+        <span>👷 Técnico: ${cfg.tecnico}</span>
+        <span>📞 ${cfg.contacto}</span>
+      </div>
+    </div>
+    <div class="informe-body">
+      <div class="informe-section">
+        <div class="informe-section-title" style="color:${cfg.color}">1. Datos de Identificación del Equipo</div>
+        <div class="informe-grid">
+          <div class="informe-field"><div class="informe-field-label">Tipo de Equipo</div><div class="informe-field-value">${e.tipo}</div></div>
+          <div class="informe-field"><div class="informe-field-label">Hostname / Nombre</div><div class="informe-field-value">${e.hostname||'—'}</div></div>
+          <div class="informe-field"><div class="informe-field-label">N° de Serie / Service Tag</div><div class="informe-field-value" style="font-family:monospace">${e.serie||'—'}</div></div>
+          <div class="informe-field"><div class="informe-field-label">Marca</div><div class="informe-field-value">${e.marca||'—'}</div></div>
+          <div class="informe-field"><div class="informe-field-label">Modelo</div><div class="informe-field-value">${e.modelo||'—'}</div></div>
+          <div class="informe-field"><div class="informe-field-label">Fuente de Datos</div><div class="informe-field-value">${e.fuente||'Manual'} · ${e.fechaCarga||fecha}</div></div>
+        </div>
+      </div>
+      <div class="informe-section">
+        <div class="informe-section-title" style="color:${cfg.color}">2. Características de Hardware</div>
+        <div class="informe-grid">
+          <div class="informe-field"><div class="informe-field-label">Memoria RAM</div><div class="informe-field-value">${e.ram||'—'} ${e.ramTipo||''}</div></div>
+          <div class="informe-field"><div class="informe-field-label">Almacenamiento</div><div class="informe-field-value">${e.disco||'—'} ${e.discoTipo||''}</div></div>
+          <div class="informe-field"><div class="informe-field-label">Sistema Operativo</div><div class="informe-field-value">${e.so||'—'}</div></div>
+          <div class="informe-field"><div class="informe-field-label">Fecha de Registro</div><div class="informe-field-value">${e.fechaCarga||fecha}</div></div>
+        </div>
+      </div>
+      <div class="informe-section">
+        <div class="informe-section-title" style="color:${cfg.color}">3. Diagnóstico del Estado Actual</div>
+        <div style="margin-bottom:12px;">${estadoBadgeInforme(e.estado)}</div>
+        ${e.notas?`<div class="informe-rec" style="border-color:${cfg.color}">${e.notas}</div>`:'<p style="color:#94a3b8;font-size:12px;">Sin notas técnicas registradas.</p>'}
+      </div>
+      <div class="informe-section">
+        <div class="informe-section-title" style="color:${cfg.color}">4. Recomendaciones Técnicas</div>
+        <div class="informe-rec" style="border-color:${cfg.color}">${getRecomendaciones(e)}</div>
+      </div>
+      <div class="informe-footer">
+        <span>Generado por TechInventory Pro</span>
+        <span>Técnico: ${cfg.tecnico} · ${fecha}</span>
+        <span>Informe N° ${String(idx+1).padStart(4,'0')}-2026</span>
+      </div>
+    </div>
+  </div>`;
+  document.getElementById('informe-content').innerHTML=html;
+  document.getElementById('informe-modal').classList.add('open');
+}
+
+function printInforme(){
+  const content=document.getElementById('informe-content').innerHTML;
+  const w=window.open('','_blank','width=900,height=700');
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"/><title>Informe Técnico</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    body{font-family:'DM Sans',sans-serif;margin:0;padding:20px;background:#fff;}
+    .informe-header{padding:28px 32px;border-radius:8px 8px 0 0;color:#fff;}
+    .informe-company{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;}
+    .informe-subtitle{font-size:11px;opacity:.7;margin-top:4px;letter-spacing:1px;text-transform:uppercase;}
+    .informe-meta{display:flex;gap:24px;margin-top:16px;font-size:12px;opacity:.85;}
+    .informe-body{background:#fff;padding:28px 32px;border:1px solid #e2e8f0;border-top:none;border-radius:0 0 8px 8px;}
+    .informe-section{margin-bottom:24px;}
+    .informe-section-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1px;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin-bottom:14px;}
+    .informe-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+    .informe-field{background:#f8faff;border:1px solid #e2e8f0;border-radius:6px;padding:10px 14px;}
+    .informe-field-label{font-size:9px;color:#64748b;text-transform:uppercase;letter-spacing:.8px;margin-bottom:3px;}
+    .informe-field-value{font-size:13px;font-weight:600;color:#1e293b;}
+    .informe-estado{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:600;}
+    .estado-bueno{background:#dcfce7;color:#166534;}
+    .estado-regular{background:#fef3c7;color:#92400e;}
+    .estado-malo{background:#fee2e2;color:#991b1b;}
+    .estado-mto{background:#fef9c3;color:#854d0e;}
+    .informe-rec{background:#eff6ff;border-left:4px solid #3b82f6;padding:12px 16px;border-radius:0 6px 6px 0;font-size:12px;line-height:1.7;}
+    .informe-footer{margin-top:24px;padding-top:16px;border-top:1px solid #e2e8f0;display:flex;justify-content:space-between;font-size:11px;color:#94a3b8;}
+    @media print{body{padding:0;}}
+  </style></head><body>${content}<script>window.onload=()=>{window.print();}<\/script></body></html>`);
+  w.document.close();
+}
+
+// ─── EXPORT EXCEL ─────────────────────────────────────────────────────
+function exportExcel(){
+  if(!inventory.length){alert('No hay equipos en el inventario.');return;}
+  const data=inventory.map(e=>({
+    'Tipo':e.tipo,'Hostname':e.hostname,'N° Serie':e.serie,
+    'Marca':e.marca,'Modelo':e.modelo,'RAM':e.ram,'Tipo RAM':e.ramTipo,
+    'Almacenamiento':e.disco,'Tipo Disco':e.discoTipo,'Sistema Operativo':e.so,
+    'Estado':e.estado,'Notas':e.notas,'Fuente':e.fuente,'Fecha Carga':e.fechaCarga
+  }));
+  const ws=XLSX.utils.json_to_sheet(data);
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'Inventario IT');
+  XLSX.writeFile(wb,`Inventario_IT_${new Date().toLocaleDateString('es-PE').replace(/\//g,'-')}.xlsx`);
+  showToast('📊 Excel exportado correctamente');
+}
+
+// ─── EXPORT GENERAL PDF ───────────────────────────────────────────────
+function exportGeneralPDF(){
+  if(!inventory.length){alert('No hay equipos en el inventario.');return;}
+  const cfg=getConfig();
+  const fecha=new Date().toLocaleDateString('es-PE',{year:'numeric',month:'long',day:'numeric'});
+  const rows=inventory.map((e,i)=>`<tr style="background:${i%2===0?'#f8faff':'#fff'}">
+    <td style="padding:8px;font-size:11px;border:1px solid #e2e8f0">${i+1}</td>
+    <td style="padding:8px;font-size:11px;border:1px solid #e2e8f0">${e.tipo}</td>
+    <td style="padding:8px;font-size:11px;border:1px solid #e2e8f0">${e.hostname||'—'}</td>
+    <td style="padding:8px;font-size:11px;border:1px solid #e2e8f0;font-family:monospace">${e.serie||'—'}</td>
+    <td style="padding:8px;font-size:11px;border:1px solid #e2e8f0">${e.marca||''} ${e.modelo||''}</td>
+    <td style="padding:8px;font-size:11px;border:1px solid #e2e8f0">${e.ram||'—'} ${e.ramTipo||''}</td>
+    <td style="padding:8px;font-size:11px;border:1px solid #e2e8f0">${e.disco||'—'} ${e.discoTipo||''}</td>
+    <td style="padding:8px;font-size:11px;border:1px solid #e2e8f0">${e.so||'—'}</td>
+    <td style="padding:8px;font-size:11px;border:1px solid #e2e8f0">${e.estado}</td>
+  </tr>`).join('');
+  const w=window.open('','_blank','width=1100,height=700');
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"/><title>Inventario General IT</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>body{font-family:'DM Sans',sans-serif;margin:0;padding:24px;background:#fff;color:#1e293b;}
+  h1{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:${cfg.color};}
+  table{width:100%;border-collapse:collapse;margin-top:16px;}
+  th{background:${cfg.color};color:#fff;padding:10px 8px;font-size:10px;text-align:left;text-transform:uppercase;letter-spacing:.8px;}
+  .summary{display:flex;gap:16px;margin:16px 0;}
+  .sum-box{background:#f0f4ff;border:1px solid #c7d7ff;border-radius:6px;padding:12px 16px;font-size:12px;}
+  .sum-val{font-size:20px;font-weight:700;color:${cfg.color};}
+  @media print{body{padding:0;}}</style></head>
+  <body>
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid ${cfg.color};padding-bottom:16px;margin-bottom:16px;">
+    <div><h1>${cfg.empresa}</h1><div style="font-size:11px;color:#64748b;">RUC: ${cfg.ruc} · ${cfg.dir} · ${cfg.contacto}</div></div>
+    <div style="text-align:right;font-size:12px;color:#64748b;"><strong style="color:#1e293b">INFORME GENERAL DE INVENTARIO IT</strong><br/>${fecha}<br/>Técnico: ${cfg.tecnico}</div>
+  </div>
+  <div class="summary">
+    <div class="sum-box"><div class="sum-val">${inventory.length}</div>Total Equipos</div>
+    <div class="sum-box"><div class="sum-val" style="color:#166534">${inventory.filter(e=>e.estado==='Bueno').length}</div>En Buen Estado</div>
+    <div class="sum-box"><div class="sum-val" style="color:#854d0e">${inventory.filter(e=>e.estado==='Requiere Mantenimiento').length}</div>Req. Mantenimiento</div>
+    <div class="sum-box"><div class="sum-val" style="color:#991b1b">${inventory.filter(e=>e.estado==='Malo').length}</div>Estado Malo</div>
+  </div>
+  <table><thead><tr><th>#</th><th>Tipo</th><th>Hostname</th><th>N° Serie</th><th>Marca/Modelo</th><th>RAM</th><th>Disco</th><th>S.O.</th><th>Estado</th></tr></thead>
+  <tbody>${rows}</tbody></table>
+  <div style="margin-top:24px;padding-top:12px;border-top:1px solid #e2e8f0;font-size:10px;color:#94a3b8;display:flex;justify-content:space-between;">
+    <span>Generado por TechInventory Pro</span><span>${cfg.empresa} · ${fecha}</span>
+  </div>
+  <script>window.onload=()=>window.print();<\/script></body></html>`);
+  w.document.close();
+}
+
+// ─── CONFIG ───────────────────────────────────────────────────────────
+function getConfig(){return JSON.parse(localStorage.getItem('ti_config')||JSON.stringify(config));}
+function loadConfig(){
+  const c=getConfig();
+  document.getElementById('cfg-empresa').value=c.empresa||'';
+  document.getElementById('cfg-ruc').value=c.ruc||'';
+  document.getElementById('cfg-dir').value=c.dir||'';
+  document.getElementById('cfg-tecnico').value=c.tecnico||'';
+  document.getElementById('cfg-contacto').value=c.contacto||'';
+  document.getElementById('cfg-color').value=c.color||'#1d4ed8';
+  updatePreview();
+}
+function updatePreview(){
+  const empresa=document.getElementById('cfg-empresa')?.value||'';
+  const ruc=document.getElementById('cfg-ruc')?.value||'';
+  const dir=document.getElementById('cfg-dir')?.value||'';
+  const tecnico=document.getElementById('cfg-tecnico')?.value||'';
+  const color=document.getElementById('cfg-color')?.value||'#1d4ed8';
+  document.getElementById('prev-empresa').textContent=empresa;
+  document.getElementById('prev-ruc').textContent=`RUC: ${ruc} · ${dir}`;
+  document.getElementById('prev-tecnico').textContent=tecnico;
+  document.getElementById('prev-fecha').textContent=new Date().toLocaleDateString('es-PE');
+  document.getElementById('prev-empresa').style.color=color;
+}
+function saveConfig(){
+  const c={
+    empresa:document.getElementById('cfg-empresa').value,
+    ruc:document.getElementById('cfg-ruc').value,
+    dir:document.getElementById('cfg-dir').value,
+    tecnico:document.getElementById('cfg-tecnico').value,
+    contacto:document.getElementById('cfg-contacto').value,
+    color:document.getElementById('cfg-color').value
+  };
+  localStorage.setItem('ti_config',JSON.stringify(c));
+  showToast('💾 Configuración guardada');
+}
+
+// ─── MODAL ────────────────────────────────────────────────────────────
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+window.addEventListener('click',e=>{if(e.target.classList.contains('modal-overlay'))e.target.classList.remove('open');});
+
+// ─── TOAST ────────────────────────────────────────────────────────────
+function showToast(msg){
+  const t=document.createElement('div');
+  t.textContent=msg;
+  Object.assign(t.style,{position:'fixed',bottom:'24px',right:'24px',background:'#1c1f2e',border:'1px solid var(--border)',color:'#e8eaf5',padding:'12px 20px',borderRadius:'10px',fontSize:'13px',fontFamily:'DM Sans,sans-serif',zIndex:'9999',boxShadow:'0 8px 24px rgba(0,0,0,.4)',transition:'opacity .3s',animation:'toastIn .3s ease'});
+  const style=document.createElement('style');
+  style.textContent='@keyframes toastIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}';
+  document.head.appendChild(style);
+  document.body.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';setTimeout(()=>t.remove(),300);},2800);
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────
+document.getElementById('prev-fecha').textContent=new Date().toLocaleDateString('es-PE');
+refresh();
+</script>
+</body>
+</html>
